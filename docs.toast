@@ -1,0 +1,123 @@
+/* ==========================================================
+   TOASTLANG v2.0 OFFICIAL DOCUMENTATION (docs.toast)
+   ========================================================== */
+
+set version "v2.0"
+
+// Top Navigation Bar
+nav "ToastLang $version Docs" {
+  link "Live Playground" "index.html"
+  link "GitHub" "https://github.com/YOUR-USERNAME/YOUR-REPO"
+}
+
+// Hero Header
+card "gold" {
+  badge "Official Documentation $version"
+  title "ToastLang Docs"
+  text "Everything you need to write, customize, and compile **.toast** files into clean, responsive HTML webpages."
+  line
+  popup "Compiler Info" "ToastLang Engine $version | VS Code Extension v1.2.0"
+}
+
+// Section 1: Core Concepts & Syntax Rules
+card {
+  badge "01. Fundamentals"
+  title "How ToastLang Syntax Works"
+  text "ToastLang uses **brace-based blocks** and **double-quoted strings** to structure webpages without closing tags or angle brackets."
+  
+  list {
+    li "**Tags & Strings:** Every element starts with a lowercase keyword followed by double-quoted arguments (e.g., *title 'Hello'*)."
+    li "**Nesting with Braces:** Use curly braces **{ }** to place elements inside containers like *card*, *row*, or *list*."
+    li "**Comments:** Use **//** for single-line notes and **/* ... */** for multi-line block comments."
+  }
+}
+
+// Section 2: Variables & Reusable Components
+row {
+  card {
+    badge "02. Variables"
+    title "Dynamic Variables (set / $var)"
+    text "Define values once at the top of your file using **set** and insert them anywhere using **$varName**."
+    code "set author 'Wyatt'\ntitle 'Created by $author'"
+  }
+
+  card "dark" {
+    badge "03. Components"
+    title "Reusable Slices (slice / bake)"
+    text "Define custom templates once with **slice** and stamp them out anywhere using **bake**."
+    code "slice tagCard(label) {\n  card { badge '$label' }\n}\nbake tagCard('New!')"
+  }
+}
+
+// Section 3: Layouts & Themes
+row {
+  card {
+    badge "04. Layouts"
+    title "Navigation & Rows"
+    text "Use **nav 'Brand' { ... }** for a top navigation bar, and wrap cards inside **row { ... }** to place them side-by-side automatically."
+  }
+
+  card {
+    badge "05. Themes"
+    title "Card Themes"
+    text "Pass an optional theme name right after **card** to change its look:"
+    list {
+      li "**card { ... }** — Crisp white default card"
+      li "**card 'dark' { ... }** — Sleek dark mode card"
+      li "**card 'gold' { ... }** — Warm signature toast highlight"
+    }
+  }
+}
+
+// Section 4: Text Formatting & Typography
+card {
+  badge "06. Typography & Rich Text"
+  title "Text Tags & Inline Formatting"
+  text "Format individual words inside any text string using Markdown-style symbols, or use dedicated block tags:"
+  
+  list {
+    li "**Bold:** Wrap words in double asterisks (**\\*\\*bold\\*\\***) or use *bold 'Text'*"
+    li "**Italic:** Wrap words in single asterisks (**\\*italic\\***) or use *italic 'Text'*"
+    li "**Underline:** Wrap words in double underscores (**\\_\\_underline\\_\\_**) or use *underline 'Text'*"
+    li "**Strikethrough:** Wrap words in double tildes (**\\~\\~strike\\~\\~**) or use *strike 'Text'*"
+  }
+
+  line
+  subtitle "Callouts, Code & Dividers"
+  badge "badge 'Label'"
+  highlight "highlight 'Important takeaway'"
+  quote "quote 'Styled blockquote for notes or excerpts'"
+  alert "alert 'Warning or error callout box'"
+  code "code 'Monospace code block'"
+}
+
+// Section 5: Lists, Accordions, Tables & Media
+card {
+  badge "07. Data & Interactive Blocks"
+  title "Lists, FAQs, Tables & Media"
+
+  faq "Click to expand: How do FAQs & Lists work?" {
+    text "Use **faq 'Question?' { ... }** for collapsible accordions, and **list { li 'Item' }** (or **list 'numbered'**) for lists."
+  }
+
+  table {
+    tr { th "Keyword" th "Syntax" th "Output" }
+    tr { td "image" td "image 'URL'" td "Responsive image" }
+    tr { td "video" td "video 'URL'" td "HTML5 video player" }
+    tr { td "link" td "link 'Label' 'URL'" td "External link" }
+    tr { td "button" td "button 'Label'" td "Styled button" }
+    tr { td "popup" td "popup 'Label' 'Msg'" td "Alert trigger button" }
+  }
+}
+
+// Section 6: Extending ToastLang
+card "gold" {
+  badge "08. Extensibility"
+  title "Adding Your Own Custom Tags"
+  text "Invent brand-new ToastLang keywords in seconds without touching the lexer or parser:"
+  list "numbered" {
+    li "Open **index.html** (and **extension.js** for VS Code) and find the **CUSTOM_TAGS** dictionary."
+    li "Add your keyword mapped to an HTML tag and optional CSS class (e.g., *note: { html: 'div', class: 'my-note' }*)."
+    li "Add your custom CSS rules inside **<style id='toast-styles'>** so they carry over to exported **.html** files."
+  }
+}
