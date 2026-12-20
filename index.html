@@ -247,24 +247,48 @@
     const STORAGE_KEY = "toastlang_autosave_v4";
     let latestBakedHTML = "";
 
-    const DEFAULT_STARTER = `card "gold" {
-  badge "New in v4.0"
-  title "Auto-Save & Custom Tags"
-  text "Your work saves automatically. Refresh the page to test it!"
-  quote "You can now invent your own keywords in CUSTOM_TAGS."
+    const DEFAULT_STARTER = `/* ==========================================================
+   TOASTLANG FULL FEATURE SHOWCASE
+   Tests: Comments, Themes, Rows, Media, Links, & Custom Tags
+   ========================================================== */
+
+// 1. Hero Banner (Gold Theme + Badge + Highlight + Popup)
+card "gold" {
+  badge "Official Showcase v4.0"
+  title "Welcome to ToastLang"
+  text "A custom web markup language built from scratch—complete with its own lexer, recursive parser, and HTML compiler."
+  highlight "Everything on this page was written in pure .toast syntax!"
+  line
+  popup "Test Interactive Popup" "ToastLang compiled and ran this alert!"
 }
 
+// 2. Side-by-Side Feature Grid using 'row'
 row {
   card {
-    title "Save .toast"
-    text "Download your raw source code to share or back up."
-    button "Click Me"
+    subtitle "Image Support"
+    title "Crisp Photos"
+    image "https://picsum.photos/500/240"
+    text "Embed external or local images effortlessly with a single keyword."
+    link "Explore More Photos" "https://picsum.photos"
   }
+
   card "dark" {
-    title "Dark Card"
-    text "Add 'dark' or 'gold' after card to theme it."
-    link "Visit Example.com" "https://example.com"
+    subtitle "Dark Mode & Quotes"
+    title "Built-In Themes"
+    text "Switch between crisp white, warm gold, or sleek dark mode cards instantly."
+    quote "sliceCrumbs() -> parseToast() -> bakeHTML()"
+    alert "Warning: Excessive toast consumption may cause sudden web development skills."
   }
+}
+
+// 3. Full-Width Media Showcase (Native Video + Divider)
+card {
+  badge "HTML5 Media"
+  title "Native Video Playback"
+  text "Your custom video tag compiles straight into a responsive HTML5 video player:"
+  video "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  line
+  text "Ready to share this page? Click 'Export .html' in the top right to download it as a real website!"
 }`;
 
     // Load saved code or use starter template
