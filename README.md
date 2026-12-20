@@ -1,4 +1,4 @@
-# <img src="android-chrome-192x192.png" width="32" height="32" align="center" alt="ToastLang Logo"> ToastLang
+# <img src="android-chrome-192x192.png" width="32" height="32" alt="ToastLang Logo"> ToastLang
 
 **ToastLang** (`.toast`) is a lightweight, brace-based web markup language and live compiler that turns clean, human-readable syntax into responsive HTML webpages—complete with a zero-setup browser playground and a full-featured VS Code extension.
 
@@ -20,7 +20,7 @@
 ### Option 1: Browser Playground
 1. Download or clone this repository.
 2. Make sure `index.html` and the icon files (`android-chrome-192x192.png`, `favicon.ico`, etc.) are in the same folder.
-3. Open **`index.html`** in any modern web browser (or visit the live GitHub Pages site).
+3. Open **`index.html`** in any modern web browser (or visit the live [GitHub Pages site](https://wyattlatz-wq.github.io/ToastLang/).
 4. Write `.toast` code on the left and watch it bake into live HTML on the right!
 
 ### Option 2: VS Code Extension
