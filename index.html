@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ToastLang Playground v4.0</title>
+  <!-- Full ToastLang Favicon & App Icon Pack -->
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <style id="toast-styles">
+    /* Shared Webpage Styles (Included in Exported HTML!) */
+    .toast-body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; color: #222; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .row > * { flex: 1; min-width: 220px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .card.dark { background: #1e1e1e; color: #f4f4f9; }
+    .card.gold { background: #fff8e7; border: 2px solid #e6b86a; }
+    .card h2 { margin-top: 0; }
+    .toast-btn { background: #9c6644; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: 600; }
+    .toast-btn:hover { background: #7f4f24; }
+    .toast-img { max-width: 100%; border-radius: 6px; display: block; margin: 10px 0; }
+    .toast-link { color: #9c6644; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 8px; }
+    .card.dark .toast-link { color: #f4a261; }
+    .toast-link:hover { text-decoration: underline; }
+
+    /* Example custom tag styles! */
+    .badge { display: inline-block; background: #e6b86a; color: #4a2c11; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    .quote { border-left: 4px solid #9c6644; padding-left: 14px; font-style: italic; color: #555; margin: 12px 0; }
+    .card.dark .quote { color: #ccc; }
+    .my-alert {
+  background: #ffe3e3;
+  border-left: 4px solid #e03131;
+  color: #862e2e;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+.my-highlight {
+  background: #ffe066;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+  </style>
+  <style>
+    /* Editor UI Layout */
+    body { margin: 0; display: flex; height: 100vh; overflow: hidden; }
+    #editor-pane { width: 50%; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; }
+    #editor-header { padding: 10px 16px; background: #141414; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-family: sans-serif; color: #f3e5ab; margin-right: auto; }
+    .hdr-btn { background: #333; color: #eee; border: 1px solid #444; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .hdr-btn:hover { background: #444; }
+    #export-btn { background: #2a9d8f; color: white; border: none; }
+    #export-btn:hover { background: #21867a; }
+    textarea { flex: 1; background: #1e1e1e; color: #d4d4d4; border: none; padding: 16px; font-family: monospace; font-size: 15px; line-height: 1.5; resize: none; outline: none; }
+    #error-bar { background: #b00020; color: white; padding: 8px 16px; font-size: 14px; display: none; font-family: sans-serif; }
+    #preview-pane { width: 50%; padding: 30px; background: #f4f4f9; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+  <div id="editor-pane">
+    <div id="editor-header">
+      <div class="brand">
+        <img src="android-chrome-192x192.png" alt="ToastLang Logo" width="28" height="28">
+        <span>ToastLang v4.0</span>
+      </div>
+      
+      <!-- File controls -->
+      <input type="file" id="file-loader" accept=".toast,.txt" style="display: none;">
+      <button class="hdr-btn" id="open-btn" title="Open a .toast file">Open .toast</button>
+      <button class="hdr-btn" id="save-toast-btn" title="Download source code">Save .toast</button>
+      <button class="hdr-btn" id="export-btn" title="Download standalone webpage">Export .html</button>
+    </div>
+
+    <textarea id="code-input" spellcheck="false"></textarea>
+    <div id="error-bar"></div>
+  </div>
+
+  <div id="preview-pane" class="toast-body"></div>
+
+  <script>
+    // =========================================================================
+    //  HOW TO ADD YOUR OWN STUFF:
+    //  Add any new keyword below! Format:
+    //  keyword: { html: "htmlTag", class: "optional-css-class" }
+    // =========================================================================
+    const CUSTOM_TAGS = {
+    title: { html: "h2" },
+    subtitle: { html: "h4" },
+    text: { html: "p" },
+    button: { html: "button", class: "toast-btn" },
+    badge: { html: "span", class: "badge" },
+    quote: { html: "blockquote", class: "quote" },
+    box: { html: "div" },
+
+    // --- ADD YOUR NEW TAGS HERE ---
+    alert: { html: "div", class: "my-alert" },
+    highlight: { html: "mark", class: "my-highlight" },
+    line: { html: "hr" }
+    };
+
+    // 1. LEXER
+    // 1. LEXER
+    function sliceCrumbs(input) {
+      const crumbs = [];
+      let cursor = 0;
+      while (cursor < input.length) {
+        let char = input[cursor];
+
+        // Skip whitespace
+        if (/\s/.test(char)) { cursor++; continue; }
+
+        // Skip // single-line comments
+        if (char === "/" && input[cursor + 1] === "/") {
+          while (cursor < input.length && input[cursor] !== "\n") {
+            cursor++;
+          }
+          continue;
+        }
+
+        // --- ADD THIS: Skip /* multi-line block comments */ ---
+        if (char === "/" && input[cursor + 1] === "*") {
+          cursor += 2; // skip opening '/*'
+          while (cursor < input.length && !(input[cursor] === "*" && input[cursor + 1] === "/")) {
+            cursor++;
+          }
+          if (cursor >= input.length) {
+            throw new Error("Unclosed multi-line comment '/*'");
+          }
+          cursor += 2; // skip closing '*/'
+          continue;
+        }
+        // -------------------------------------------------------
+
+        // Match braces
+        if (char === "{" || char === "}") { crumbs.push({ type: "BRACE", value: char }); cursor++; continue; }
+        if (/[a-z]/i.test(char)) {
+          let word = "";
+          while (cursor < input.length && /[a-z0-9-]/i.test(input[cursor])) word += input[cursor++];
+          crumbs.push({ type: "WORD", value: word });
+          continue;
+        }
+        if (char === '"') {
+          let str = "";
+          cursor++;
+          while (cursor < input.length && input[cursor] !== '"') {
+            if (input[cursor] === "\\" && cursor + 1 < input.length) cursor++;
+            str += input[cursor++];
+          }
+          if (cursor >= input.length) throw new Error("Unclosed quote \"");
+          cursor++;
+          crumbs.push({ type: "STRING", value: str });
+          continue;
+        }
+        throw new Error(`Unexpected character: ${char}`);
+      }
+      return crumbs;
+    }
+
+    // 2. PARSER
+    function parseToast(crumbs) {
+      let cursor = 0;
+      function walk() {
+        let crumb = crumbs[cursor];
+        if (crumb.type === "WORD") {
+          const node = { type: "Element", tag: crumb.value, args: [], children: [] };
+          cursor++;
+          while (crumbs[cursor] && crumbs[cursor].type === "STRING") {
+            node.args.push(crumbs[cursor].value);
+            cursor++;
+          }
+          if (crumbs[cursor] && crumbs[cursor].value === "{") {
+            cursor++;
+            while (crumbs[cursor] && crumbs[cursor].value !== "}") {
+              node.children.push(walk());
+            }
+            if (!crumbs[cursor]) throw new Error(`Missing closing '}' for ${node.tag}`);
+            cursor++;
+          }
+          return node;
+        }
+        throw new Error(`Unexpected token: ${crumb.value}`);
+      }
+      const toast = { type: "Document", children: [] };
+      while (cursor < crumbs.length) toast.children.push(walk());
+      return toast;
+    }
+
+    // 3. COMPILER
+    function bakeHTML(node) {
+      if (node.type === "Document") return node.children.map(bakeHTML).join("\n");
+
+      const escape = (str) => (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const childrenHTML = node.children.map(bakeHTML).join("\n");
+
+      // Special multi-argument or layout tags
+      if (node.tag === "row") return `<div class="row">\n${childrenHTML}\n</div>`;
+      
+      if (node.tag === "card") {
+        const theme = node.args[0] ? ` ${escape(node.args[0])}` : "";
+        return `<div class="card${theme}">\n${childrenHTML}\n</div>`;
+      }
+
+      if (node.tag === "image") {
+        const src = escape(node.args[0]);
+        if (!src) throw new Error(`'image' needs a URL string, like: image "https://..."`);
+        return `<img class="toast-img" src="${src}" alt="ToastLang Image">`;
+      }
+
+      if (node.tag === "link") {
+        const text = escape(node.args[0]);
+        const href = escape(node.args[1]);
+        if (!text || !href) throw new Error(`'link' needs two strings, like: link "Label" "https://..."`);
+        return `<a class="toast-link" href="${href}" target="_blank">${text}</a>`;
+      }
+    // Example: video "https://example.com"
+        if (node.tag === "video") {
+        const src = escape(node.args[0]);
+        return `<video src="${src}" controls style="max-width: 100%; border-radius: 8px;"></video>`;
+        }
+
+        // Example: popup "Click Me" "You clicked the button!"
+        if (node.tag === "popup") {
+        const label = escape(node.args[0]);
+        const msg = escape(node.args[1]);
+        return `<button class="toast-btn" onclick="alert('${msg}')">${label}</button>`;
+        }
+
+
+      // Check your CUSTOM_TAGS dictionary!
+      const custom = CUSTOM_TAGS[node.tag];
+      if (custom) {
+        const classAttr = custom.class ? ` class="${custom.class}"` : "";
+        return `<${custom.html}${classAttr}>${escape(node.args[0])}${childrenHTML}</${custom.html}>`;
+      }
+
+      throw new Error(`Unknown tag '${node.tag}'. Add it to CUSTOM_TAGS!`);
+    }
+
+    // --- AUTO-SAVE & PREVIEW ---
+    const inputEl = document.getElementById("code-input");
+    const previewEl = document.getElementById("preview-pane");
+    const errorEl = document.getElementById("error-bar");
+    const STORAGE_KEY = "toastlang_autosave_v4";
+    let latestBakedHTML = "";
+
+    const DEFAULT_STARTER = `card "gold" {
+  badge "New in v4.0"
+  title "Auto-Save & Custom Tags"
+  text "Your work saves automatically. Refresh the page to test it!"
+  quote "You can now invent your own keywords in CUSTOM_TAGS."
+}
+
+row {
+  card {
+    title "Save .toast"
+    text "Download your raw source code to share or back up."
+    button "Click Me"
+  }
+  card "dark" {
+    title "Dark Card"
+    text "Add 'dark' or 'gold' after card to theme it."
+    link "Visit Example.com" "https://example.com"
+  }
+}`;
+
+    // Load saved code or use starter template
+    inputEl.value = localStorage.getItem(STORAGE_KEY) || DEFAULT_STARTER;
+
+    function updatePreview() {
+      // Auto-save on every edit
+      localStorage.setItem(STORAGE_KEY, inputEl.value);
+
+      try {
+        const crumbs = sliceCrumbs(inputEl.value);
+        const toast = parseToast(crumbs);
+        latestBakedHTML = bakeHTML(toast);
+        previewEl.innerHTML = latestBakedHTML;
+        errorEl.style.display = "none";
+      } catch (err) {
+        errorEl.textContent = "Syntax Error: " + err.message;
+        errorEl.style.display = "block";
+      }
+    }
+
+    // Helper to trigger file downloads
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Button 1: Save .toast source file
+    document.getElementById("save-toast-btn").addEventListener("click", () => {
+      downloadFile("project.toast", inputEl.value, "text/plain");
+    });
+
+    // Button 2: Open .toast source file
+    const fileLoader = document.getElementById("file-loader");
+    document.getElementById("open-btn").addEventListener("click", () => fileLoader.click());
+    
+    fileLoader.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        inputEl.value = event.target.result;
+        updatePreview();
+      };
+      reader.readAsText(file);
+      fileLoader.value = ""; // reset so same file can be reopened
+    });
+
+    // Button 3: Export standalone .html webpage
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const styles = document.getElementById("toast-styles").innerHTML;
+      const fullDocument = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Made with ToastLang</title>
+  <style>
+    body { background: #f4f4f9; padding: 30px; max-width: 960px; margin: 0 auto; }
+    ${styles}
+  </style>
+</head>
+<body class="toast-body">
+${latestBakedHTML}
+</body>
+</html>`;
+
+      downloadFile("my-toast-site.html", fullDocument, "text/html");
+    });
+
+    inputEl.addEventListener("input", updatePreview);
+    updatePreview();
+  </script>
+
+</body>
+</html>
