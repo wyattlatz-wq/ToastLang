@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Made with ToastLang</title>
+  <style>
+    body { background: #f4f4f9; padding: 30px; max-width: 960px; margin: 0 auto; }
+    
+    /* Shared Webpage Styles (Included in Exported HTML!) */
+    .toast-body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; color: #222; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .row > * { flex: 1; min-width: 220px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .card.dark { background: #1e1e1e; color: #f4f4f9; }
+    .card.gold { background: #fff8e7; border: 2px solid #e6b86a; }
+    .card h2 { margin-top: 0; }
+    .toast-btn { background: #9c6644; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: 600; }
+    .toast-btn:hover { background: #7f4f24; }
+    .toast-img { max-width: 100%; border-radius: 6px; display: block; margin: 10px 0; }
+    .toast-link { color: #9c6644; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 8px; }
+    .card.dark .toast-link { color: #f4a261; }
+    .toast-link:hover { text-decoration: underline; }
+
+    /* Example custom tag styles! */
+    .badge { display: inline-block; background: #e6b86a; color: #4a2c11; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    .quote { border-left: 4px solid #9c6644; padding-left: 14px; font-style: italic; color: #555; margin: 12px 0; }
+    .card.dark .quote { color: #ccc; }
+    .my-alert {
+  background: #ffe3e3;
+  border-left: 4px solid #e03131;
+  color: #862e2e;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+.my-highlight {
+  background: #ffe066;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+  
+  </style>
+</head>
+<body class="toast-body">
+<div class="card gold">
+<span class="badge">Official Documentation v4.0</span>
+<h2>ToastLang Docs</h2>
+<p>Everything you need to write, customize, and compile <strong>.toast</strong> files into clean, responsive HTML webpages.</p>
+<hr></hr>
+<div class="row">
+<a class="toast-link" href="https://github.com/wyattlatz-wq/ToastLang" target="_blank">View on GitHub</a>
+<button class="toast-btn" onclick="alert('ToastLang Engine v4.0 | VS Code Extension v1.1.1')">Compiler Version</button>
+</div>
+</div>
+<div class="card">
+<span class="badge">01. Fundamentals</span>
+<h2>How ToastLang Syntax Works</h2>
+<p>ToastLang uses <strong>brace-based blocks</strong> and <strong>double-quoted strings</strong> to structure webpages without closing tags or angle brackets.</p>
+<ul>
+<li><strong>Tags &amp; Strings:</strong> Every element starts with a lowercase keyword followed by one or more double-quoted arguments (e.g., <em>title "Hello"</em>).</li>
+<li><strong>Nesting with Braces:</strong> Use curly braces <strong>{ }</strong> to place elements inside containers like <em>card</em>, <em>row</em>, or <em>list</em>.</li>
+<li><strong>Escaped Quotes:</strong> To put double quotes inside text, escape them with a backslash (<strong>\"</strong>) or use single quotes (<strong>'</strong>).</li>
+<li><strong>Comments:</strong> Use <strong>//</strong> for single-line notes and <strong>/<em> ... </em>/</strong> for multi-line block comments.</li>
+</ul>
+</div>
+<div class="row">
+<div class="card">
+<span class="badge">02. Layouts</span>
+<h2>Rows &amp; Nesting</h2>
+<p>Wrap multiple <strong>card</strong> or <strong>box</strong> elements inside a <strong>row { ... }</strong> block to place them side-by-side automatically using responsive Flexbox.</p>
+<blockquote class="quote">row { card { title "Left" } card { title "Right" } }</blockquote>
+</div>
+<div class="card dark">
+<span class="badge">03. Themes</span>
+<h2>Card Themes</h2>
+<p>Pass an optional theme name right after <strong>card</strong> to change its look instantly:</p>
+<ul>
+<li><strong>card { ... }</strong> — Crisp white default card</li>
+<li><strong>card "dark" { ... }</strong> — Sleek dark mode card</li>
+<li><strong>card "gold" { ... }</strong> — Warm signature toast highlight</li>
+</ul>
+</div>
+</div>
+<div class="card">
+<span class="badge">04. Typography &amp; Rich Text</span>
+<h2>Text Tags &amp; Inline Formatting</h2>
+<p>Format individual words inside any text string using Markdown-style symbols, or use dedicated block tags:</p>
+<ul>
+<li><strong>Bold:</strong> Wrap words in double asterisks (<strong>\<em>\</em>bold\<em>\</strong></em>) or use <em>bold "Text"</em></li>
+<li><strong>Italic:</strong> Wrap words in single asterisks (<strong>\<em>italic\</strong></em>) or use <em>italic "Text"</em></li>
+<li><strong>Underline:</strong> Wrap words in double underscores (<strong>\_\_underline\_\_</strong>) or use <em>underline "Text"</em></li>
+<li><strong>Strikethrough:</strong> Wrap words in double tildes (<strong>\~\~strike\~\~</strong>) or use <em>strike "Text"</em></li>
+</ul>
+<hr></hr>
+<h4>Callouts &amp; Dividers</h4>
+<span class="badge">badge "Label"</span>
+<mark class="my-highlight">highlight "Important takeaway"</mark>
+<blockquote class="quote">quote "Styled blockquote for notes or code snippets"</blockquote>
+<div class="my-alert">alert "Warning or error callout box"</div>
+</div>
+<div class="row">
+<div class="card">
+<span class="badge">05. Lists</span>
+<h2>Bulleted &amp; Numbered Lists</h2>
+<p>Use <strong>list { ... }</strong> for bullet points, or <strong>list "numbered" { ... }</strong> for ordered steps. Place <strong>li "Item"</strong> tags inside.</p>
+<ol>
+<li>Open a <strong>list</strong> block</li>
+<li>Add <strong>li</strong> items inside</li>
+<li>Compile to clean HTML</li>
+</ol>
+</div>
+<div class="card">
+<span class="badge">06. Media &amp; Actions</span>
+<h2>Images, Video, Links &amp; Popups</h2>
+<ul>
+<li><strong>image "URL"</strong> — Responsive image</li>
+<li><strong>video "URL"</strong> — Native HTML5 video player</li>
+<li><strong>link "Label" "URL"</strong> — Opens external URL</li>
+<li><strong>button "Label"</strong> — Styled action button</li>
+<li><strong>popup "Label" "Message"</strong> — Triggers JS alert</li>
+</ul>
+</div>
+</div>
+<div class="card gold">
+<span class="badge">07. Extensibility</span>
+<h2>Adding Your Own Custom Tags</h2>
+<p>You can invent brand-new ToastLang keywords in seconds without touching the lexer or parser:</p>
+<ol>
+<li>Open <strong>index.html</strong> (and <strong>extension.js</strong> for VS Code) and find the <strong>CUSTOM_TAGS</strong> dictionary.</li>
+<li>Add your keyword mapped to an HTML tag and optional CSS class (e.g., <em>note: { html: "div", class: "my-note" }</em>).</li>
+<li>Add your custom CSS rules inside <strong>&lt;style id="toast-styles"&gt;</strong> so they automatically carry over to exported <strong>.html</strong> files.</li>
+</ol>
+</div>
+</body>
+</html>
