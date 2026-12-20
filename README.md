@@ -4,7 +4,7 @@
 
 ---
 
-## ✨ Features
+##  Features
 
 * **Zero-Setup Browser Playground:** Live split-screen editor (`index.html`) with real-time compilation, syntax error reporting, `localStorage` auto-save, `.toast` file import/export, and one-click standalone `.html` exporting.
 * **Official VS Code Extension (`toastlang-syntax`):** Includes full syntax highlighting, auto-closing `{ }` braces, custom `.toast` file icons, and a **live side-by-side preview panel** right inside VS Code.
@@ -15,7 +15,7 @@
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Option 1: Browser Playground
 1. Download or clone this repository.
@@ -30,7 +30,7 @@
 
 ---
 
-## 📖 Syntax Guide
+##  Syntax Guide
 
 ### Layouts & Cards
 Use curly braces `{ }` to nest elements inside containers.
@@ -112,7 +112,7 @@ list "numbered" {
 
 ---
 
-## 🛠️ How to Add Custom Tags
+##  How to Add Custom Tags
 
 You can invent new ToastLang keywords without modifying the lexer or parser:
 
@@ -131,7 +131,7 @@ You can invent new ToastLang keywords without modifying the lexer or parser:
 
 ---
 
-## 🧠 How It Works Under the Hood
+##  How It Works Under the Hood
 
 1. **`sliceCrumbs(input)` (Lexer):** Scans raw `.toast` text, strips whitespace and `//` or `/* */` comments, and breaks characters into `WORD`, `STRING`, and `BRACE` tokens.
 2. **`parseToast(crumbs)` (Recursive Parser):** Organizes tokens into a nested Abstract Syntax Tree (AST) supporting infinite nesting.
