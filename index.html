@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ToastLang Playground v4.0</title>
-  <!-- Full ToastLang Favicon & App Icon Pack -->
+  <title>ToastLang Playground v2.0</title>
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -23,26 +22,34 @@
     .toast-link { color: #9c6644; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 8px; }
     .card.dark .toast-link { color: #f4a261; }
     .toast-link:hover { text-decoration: underline; }
-
-    /* Example custom tag styles! */
     .badge { display: inline-block; background: #e6b86a; color: #4a2c11; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
     .quote { border-left: 4px solid #9c6644; padding-left: 14px; font-style: italic; color: #555; margin: 12px 0; }
     .card.dark .quote { color: #ccc; }
-    .my-alert {
-  background: #ffe3e3;
-  border-left: 4px solid #e03131;
-  color: #862e2e;
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin: 10px 0;
-}
+    .my-alert { background: #ffe3e3; border-left: 4px solid #e03131; color: #862e2e; padding: 12px 16px; border-radius: 6px; margin: 10px 0; }
+    .my-highlight { background: #ffe066; padding: 2px 6px; border-radius: 4px; }
 
-.my-highlight {
-  background: #ffe066;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
+    /* New v2.0 Component Styles: Nav, FAQ, Code, Table */
+    .toast-nav { background: #1e1e1e; color: #f3e5ab; padding: 14px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .toast-nav-brand { font-weight: bold; font-size: 18px; }
+    .toast-nav-links { display: flex; gap: 16px; align-items: center; }
+    .toast-nav-links .toast-link { color: #fff; margin-top: 0; font-weight: 500; }
+    .toast-nav-links .toast-link:hover { color: #f3e5ab; }
 
+    .toast-faq { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+    .card.dark .toast-faq { background: #2a2a2a; border-color: #444; color: #f4f4f9; }
+    .toast-faq summary { font-weight: bold; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .toast-faq summary::after { content: "+"; font-size: 18px; color: #9c6644; }
+    .toast-faq[open] summary::after { content: "−"; }
+    .toast-faq-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+    .card.dark .toast-faq-body { border-top-color: #444; }
+
+    .toast-code { background: #141414; color: #a5d6ff; padding: 14px 16px; border-radius: 8px; font-family: monospace; font-size: 14px; overflow-x: auto; margin: 10px 0; white-space: pre-wrap; }
+
+    .toast-table { width: 100%; border-collapse: collapse; margin: 12px 0; background: white; border-radius: 8px; overflow: hidden; }
+    .toast-table th, .toast-table td { padding: 10px 14px; border-bottom: 1px solid #eee; text-align: left; }
+    .toast-table th { background: #f3e5ab; color: #4a2c11; font-weight: bold; }
+    .card.dark .toast-table { background: #252525; color: #eee; }
+    .card.dark .toast-table td { border-bottom-color: #383838; }
   </style>
   <style>
     /* Editor UI Layout */
@@ -62,14 +69,12 @@
 <body>
 
   <div id="editor-pane">
-
     <div id="editor-header">
       <div class="brand">
         <img src="android-chrome-192x192.png" alt="ToastLang Logo" width="28" height="28">
-        <span>ToastLang v4.0</span>
+        <span>ToastLang v2.0</span>
       </div>
       
-      <!-- Docs Link + File Controls -->
       <a href="docs.html" target="_blank" class="hdr-btn" style="text-decoration: none;" title="Open ToastLang Documentation">Docs</a>
       <input type="file" id="file-loader" accept=".toast,.txt" style="display: none;">
       <button class="hdr-btn" id="open-btn" title="Open a .toast file">Open .toast</button>
@@ -84,67 +89,54 @@
   <div id="preview-pane" class="toast-body"></div>
 
   <script>
-    // =========================================================================
-    //  HOW TO ADD YOUR OWN STUFF:
-    //  Add any new keyword below! Format:
-    //  keyword: { html: "htmlTag", class: "optional-css-class" }
-    // =========================================================================
-const CUSTOM_TAGS = {
-  title: { html: "h2" },
-  subtitle: { html: "h4" },
-  text: { html: "p" },
-  bold: { html: "strong" },
-  italic: { html: "em" },
-  underline: { html: "u" },
-  strike: { html: "s" },
-  button: { html: "button", class: "toast-btn" },
-  badge: { html: "span", class: "badge" },
-  quote: { html: "blockquote", class: "quote" },
-  box: { html: "div" },
-  alert: { html: "div", class: "my-alert" },
-  highlight: { html: "mark", class: "my-highlight" },
-  li: {html: "li"},
-  line: { html: "hr" },
-};
+    const CUSTOM_TAGS = {
+      title: { html: "h2" },
+      subtitle: { html: "h4" },
+      text: { html: "p" },
+      bold: { html: "strong" },
+      italic: { html: "em" },
+      underline: { html: "u" },
+      strike: { html: "s" },
+      li: { html: "li" },
+      button: { html: "button", class: "toast-btn" },
+      badge: { html: "span", class: "badge" },
+      quote: { html: "blockquote", class: "quote" },
+      box: { html: "div" },
+      alert: { html: "div", class: "my-alert" },
+      highlight: { html: "mark", class: "my-highlight" },
+      line: { html: "hr" },
+      // New Table Tags
+      table: { html: "table", class: "toast-table" },
+      tr: { html: "tr" },
+      th: { html: "th" },
+      td: { html: "td" }
+    };
 
-    // 1. LEXER
-    // 1. LEXER
+    // 1. LEXER (Updated to support '(', ')', and ',' for slice components!)
     function sliceCrumbs(input) {
       const crumbs = [];
       let cursor = 0;
       while (cursor < input.length) {
         let char = input[cursor];
-
-        // Skip whitespace
         if (/\s/.test(char)) { cursor++; continue; }
-
-        // Skip // single-line comments
         if (char === "/" && input[cursor + 1] === "/") {
-          while (cursor < input.length && input[cursor] !== "\n") {
-            cursor++;
-          }
+          while (cursor < input.length && input[cursor] !== "\n") cursor++;
           continue;
         }
-
-        // --- ADD THIS: Skip /* multi-line block comments */ ---
         if (char === "/" && input[cursor + 1] === "*") {
-          cursor += 2; // skip opening '/*'
-          while (cursor < input.length && !(input[cursor] === "*" && input[cursor + 1] === "/")) {
-            cursor++;
-          }
-          if (cursor >= input.length) {
-            throw new Error("Unclosed multi-line comment '/*'");
-          }
-          cursor += 2; // skip closing '*/'
+          cursor += 2;
+          while (cursor < input.length && !(input[cursor] === "*" && input[cursor + 1] === "/")) cursor++;
+          if (cursor >= input.length) throw new Error("Unclosed multi-line comment '/*'");
+          cursor += 2;
           continue;
         }
-        // -------------------------------------------------------
-
-        // Match braces
         if (char === "{" || char === "}") { crumbs.push({ type: "BRACE", value: char }); cursor++; continue; }
+        if (char === "(" || char === ")") { crumbs.push({ type: "PAREN", value: char }); cursor++; continue; }
+        if (char === ",") { crumbs.push({ type: "COMMA", value: char }); cursor++; continue; }
+
         if (/[a-z]/i.test(char)) {
           let word = "";
-          while (cursor < input.length && /[a-z0-9-]/i.test(input[cursor])) word += input[cursor++];
+          while (cursor < input.length && /[a-z0-9_-]/i.test(input[cursor])) word += input[cursor++];
           crumbs.push({ type: "WORD", value: word });
           continue;
         }
@@ -165,46 +157,128 @@ const CUSTOM_TAGS = {
       return crumbs;
     }
 
-    // 2. PARSER
+    // 2. PARSER (Updated to support 'set', 'slice name(p1, p2) { ... }', and 'bake name("a", "b")')
     function parseToast(crumbs) {
       let cursor = 0;
       function walk() {
         let crumb = crumbs[cursor];
-        if (crumb.type === "WORD") {
-          const node = { type: "Element", tag: crumb.value, args: [], children: [] };
-          cursor++;
-          while (crumbs[cursor] && crumbs[cursor].type === "STRING") {
-            node.args.push(crumbs[cursor].value);
-            cursor++;
-          }
-          if (crumbs[cursor] && crumbs[cursor].value === "{") {
-            cursor++;
-            while (crumbs[cursor] && crumbs[cursor].value !== "}") {
-              node.children.push(walk());
-            }
-            if (!crumbs[cursor]) throw new Error(`Missing closing '}' for ${node.tag}`);
-            cursor++;
-          }
-          return node;
+        if (crumb.type !== "WORD") throw new Error(`Unexpected token: ${crumb.value}`);
+
+        const tag = crumb.value;
+        cursor++;
+
+        // Handle: set varName "value"
+        if (tag === "set") {
+          const nameCrumb = crumbs[cursor++];
+          const valCrumb = crumbs[cursor++];
+          if (!nameCrumb || nameCrumb.type !== "WORD") throw new Error("Expected variable name after 'set'");
+          if (!valCrumb || valCrumb.type !== "STRING") throw new Error(`Expected string value for variable '${nameCrumb.value}'`);
+          return { type: "SetVar", name: nameCrumb.value, value: valCrumb.value };
         }
-        throw new Error(`Unexpected token: ${crumb.value}`);
+
+        // Handle: slice componentName(param1, param2) { ... }
+        if (tag === "slice") {
+          const nameCrumb = crumbs[cursor++];
+          if (!nameCrumb || nameCrumb.type !== "WORD") throw new Error("Expected component name after 'slice'");
+          const params = [];
+          if (crumbs[cursor] && crumbs[cursor].value === "(") {
+            cursor++; // skip '('
+            while (crumbs[cursor] && crumbs[cursor].value !== ")") {
+              if (crumbs[cursor].type === "WORD") params.push(crumbs[cursor].value);
+              else if (crumbs[cursor].type !== "COMMA") throw new Error(`Unexpected token in slice params: ${crumbs[cursor].value}`);
+              cursor++;
+            }
+            if (!crumbs[cursor]) throw new Error(`Missing ')' in slice '${nameCrumb.value}'`);
+            cursor++; // skip ')'
+          }
+          if (!crumbs[cursor] || crumbs[cursor].value !== "{") throw new Error(`Expected '{' after slice '${nameCrumb.value}'`);
+          cursor++; // skip '{'
+          const body = [];
+          while (crumbs[cursor] && crumbs[cursor].value !== "}") body.push(walk());
+          if (!crumbs[cursor]) throw new Error(`Missing '}' for slice '${nameCrumb.value}'`);
+          cursor++; // skip '}'
+          return { type: "SliceDef", name: nameCrumb.value, params, body };
+        }
+
+        // Handle: bake componentName("arg1", "arg2")
+        if (tag === "bake") {
+          const nameCrumb = crumbs[cursor++];
+          if (!nameCrumb || nameCrumb.type !== "WORD") throw new Error("Expected component name after 'bake'");
+          const args = [];
+          if (crumbs[cursor] && crumbs[cursor].value === "(") {
+            cursor++; // skip '('
+            while (crumbs[cursor] && crumbs[cursor].value !== ")") {
+              if (crumbs[cursor].type === "STRING") args.push(crumbs[cursor].value);
+              else if (crumbs[cursor].type !== "COMMA") throw new Error(`Expected string argument in bake '${nameCrumb.value}'`);
+              cursor++;
+            }
+            if (!crumbs[cursor]) throw new Error(`Missing ')' in bake '${nameCrumb.value}'`);
+            cursor++; // skip ')'
+          }
+          return { type: "BakeCall", name: nameCrumb.value, args };
+        }
+
+        // Standard Element Node
+        const node = { type: "Element", tag, args: [], children: [] };
+        while (crumbs[cursor] && crumbs[cursor].type === "STRING") {
+          node.args.push(crumbs[cursor].value);
+          cursor++;
+        }
+        if (crumbs[cursor] && crumbs[cursor].value === "{") {
+          cursor++;
+          while (crumbs[cursor] && crumbs[cursor].value !== "}") node.children.push(walk());
+          if (!crumbs[cursor]) throw new Error(`Missing closing '}' for ${node.tag}`);
+          cursor++;
+        }
+        return node;
       }
+
       const toast = { type: "Document", children: [] };
       while (cursor < crumbs.length) toast.children.push(walk());
       return toast;
     }
 
-    // 3. COMPILER
-    function bakeHTML(node) {
-      if (node.type === "Document") return node.children.map(bakeHTML).join("\n");
+    // 3. COMPILER (Now passes 'scope' for variables and 'slices' for components!)
+    function bakeHTML(node, scope = {}, slices = {}) {
+      if (node.type === "Document") {
+        return node.children.map(child => bakeHTML(child, scope, slices)).join("\n");
+      }
 
-      // Escapes raw HTML safely (without URL-encoding spaces into %20!)
-      const safeHTML = (str) => (str || "")
+      // Store variable in scope
+      if (node.type === "SetVar") {
+        scope[node.name] = resolveVars(node.value, scope);
+        return "";
+      }
+
+      // Store reusable slice definition
+      if (node.type === "SliceDef") {
+        slices[node.name] = node;
+        return "";
+      }
+
+      // Render a baked slice component with its own local variable scope
+      if (node.type === "BakeCall") {
+        const def = slices[node.name];
+        if (!def) throw new Error(`Unknown slice component '${node.name}'. Define it first using: slice ${node.name}(...) { ... }`);
+        const localScope = { ...scope };
+        def.params.forEach((paramName, index) => {
+          localScope[paramName] = resolveVars(node.args[index] || "", scope);
+        });
+        return def.body.map(child => bakeHTML(child, localScope, slices)).join("\n");
+      }
+
+      // Replace $varName with its value from scope
+      function resolveVars(str, currentScope) {
+        return (str || "").replace(/\$([a-zA-Z0-9_-]+)/g, (match, varName) => {
+          return varName in currentScope ? currentScope[varName] : match;
+        });
+      }
+
+      const safeHTML = (str) => resolveVars(str, scope)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-      // Escapes HTML, turns **bold** into <strong>, and *italic* into <em>
       const formatText = (str) => {
         return safeHTML(str)
           .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -213,20 +287,34 @@ const CUSTOM_TAGS = {
           .replace(/~~(.+?)~~/g, "<s>$1</s>");
       };
 
-      const childrenHTML = node.children.map(bakeHTML).join("\n");
+      const childrenHTML = node.children.map(child => bakeHTML(child, scope, slices)).join("\n");
 
+      // Layout & UI Blocks
       if (node.tag === "row") return `<div class="row">\n${childrenHTML}\n</div>`;
-      
+
       if (node.tag === "card") {
         const theme = node.args[0] ? ` ${safeHTML(node.args[0])}` : "";
         return `<div class="card${theme}">\n${childrenHTML}\n</div>`;
       }
 
       if (node.tag === "list") {
-        const listTag = node.args[0] === "numbered" ? "ol" : "ul";
+        const listTag = safeHTML(node.args[0]) === "numbered" ? "ol" : "ul";
         return `<${listTag}>\n${childrenHTML}\n</${listTag}>`;
       }
 
+      if (node.tag === "nav") {
+        const brandTitle = formatText(node.args[0] || "ToastLang");
+        return `<nav class="toast-nav"><div class="toast-nav-brand">${brandTitle}</div><div class="toast-nav-links">${childrenHTML}</div></nav>`;
+      }
+
+      if (node.tag === "faq") {
+        const question = formatText(node.args[0] || "Details");
+        return `<details class="toast-faq"><summary>${question}</summary><div class="toast-faq-body">${childrenHTML}</div></details>`;
+      }
+
+      if (node.tag === "code") {
+        return `<pre class="toast-code"><code>${safeHTML(node.args[0])}</code></pre>`;
+      }
 
       if (node.tag === "image") {
         const src = safeHTML(node.args[0]);
@@ -252,7 +340,6 @@ const CUSTOM_TAGS = {
         return `<button class="toast-btn" onclick="alert('${msg}')">${label}</button>`;
       }
 
-      // Check your CUSTOM_TAGS dictionary!
       const custom = CUSTOM_TAGS[node.tag];
       if (custom) {
         const classAttr = custom.class ? ` class="${custom.class}"` : "";
@@ -262,8 +349,7 @@ const CUSTOM_TAGS = {
       throw new Error(`Unknown tag '${node.tag}'. Add it to CUSTOM_TAGS!`);
     }
 
-
-    // --- AUTO-SAVE & PREVIEW ---
+    // --- AUTO-SAVE, PREVIEW & EXPORT ---
     const inputEl = document.getElementById("code-input");
     const previewEl = document.getElementById("preview-pane");
     const errorEl = document.getElementById("error-bar");
@@ -271,24 +357,49 @@ const CUSTOM_TAGS = {
     let latestBakedHTML = "";
 
     const DEFAULT_STARTER = `/* ==========================================================
-   TOASTLANG FULL FEATURE SHOWCASE
-   Tests: Comments, Themes, Rows, Media, Links, & Custom Tags
+   TOASTLANG v2.0 FULL SHOWCASE & STARTER TEMPLATE
    ========================================================== */
 
-// 1. Hero Banner (Gold Theme + Badge + Highlight + Popup)
-card "gold" {
-  badge "Official Showcase v4.0"
-  title "Welcome to ToastLang"
-  text "A custom web markup language built from scratch—complete with its own lexer, recursive parser, and HTML compiler."
-  highlight "Everything on this page was written in pure .toast syntax!"
-  line
-  popup "Test Interactive Popup" "ToastLang compiled and ran this alert!"
+// 1. Define Dynamic Variables
+set lang "ToastLang v2.0"
+set creator "Wyatt"
+
+// 2. Define a Reusable Component ('slice')
+slice featureCard(tagLabel, heading, details) {
+  card {
+    badge "$tagLabel"
+    title "$heading"
+    text "$details"
+  }
 }
 
-// 2. Side-by-Side Feature Grid using 'row'
+// 3. Top Navigation Bar
+nav "$lang" {
+  link "Documentation" "docs.html"
+  link "Sample Link" "https://example.com"
+}
+
+// 4. Hero Banner
+card "gold" {
+  badge "Official Starter"
+  title "Welcome to $lang"
+  text "Built by **$creator**—a custom web markup language with its own **lexer**, **recursive parser**, and **HTML compiler**."
+  text "Supports **bold**, *italic*, __underline__, and ~~strikethrough~~ inline formatting!"
+  highlight "Everything on this page was written in pure .toast syntax."
+  line
+  popup "Test Interactive Popup" "ToastLang v2.0 compiled and ran this alert!"
+}
+
+// 5. Stamp Out Reusable Components Side-by-Side
+row {
+  bake featureCard("Variables", "Dynamic Values", "Define values once with 'set' and drop $var anywhere in your text or links.")
+  bake featureCard("Components", "Reusable Slices", "Define custom blocks with 'slice' and stamp them out using 'bake'!")
+}
+
+// 6. Media & Dark Theme Showcase
 row {
   card {
-    subtitle "Image Support"
+    subtitle "Media & Links"
     title "Crisp Photos"
     image "https://picsum.photos/500/240"
     text "Embed external or local images effortlessly with a single keyword."
@@ -296,31 +407,71 @@ row {
   }
 
   card "dark" {
-    subtitle "Dark Mode & Quotes"
-    title "Built-In Themes"
-    text "Switch between crisp white, warm gold, or sleek dark mode cards instantly."
+    subtitle "Themes & Callouts"
+    title "Dark Mode Cards"
+    text "Pass 'dark' or 'gold' after card to switch themes instantly."
     quote "sliceCrumbs() -> parseToast() -> bakeHTML()"
     alert "Warning: Excessive toast consumption may cause sudden web development skills."
   }
 }
 
-// 3. Full-Width Media Showcase (Native Video + Divider)
+// 7. Interactive FAQ, Code Block & Data Table
+card {
+  badge "New UI Blocks"
+  title "Accordions, Code & Tables"
+
+  faq "Click to expand: How do FAQs work?" {
+    text "They compile straight to native HTML <details> tags with zero JavaScript!"
+    code "faq 'Question?' { text 'Answer!' }"
+  }
+
+  table {
+    tr { th "Keyword" th "What It Builds" }
+    tr { td "set / $var" td "Dynamic variables" }
+    tr { td "slice / bake" td "Reusable custom components" }
+    tr { td "nav / faq / table" td "Modern webpage UI blocks" }
+  }
+}
+
+// 8. Bulleted & Numbered Lists
+row {
+  card {
+    subtitle "Bullet Lists"
+    title "What's Included"
+    list {
+      li "Zero-setup browser playground"
+      li "VS Code extension with **live preview**"
+      li "One-click standalone *.html* export"
+      li "Custom tag dictionary"
+    }
+  }
+
+  card {
+    subtitle "Numbered Lists"
+    title "How It Compiles"
+    list "numbered" {
+      li "sliceCrumbs() tokenizes your code"
+      li "parseToast() builds the syntax tree"
+      li "bakeHTML() outputs clean HTML"
+    }
+  }
+}
+
+// 9. Native Video Showcase
 card {
   badge "HTML5 Media"
   title "Native Video Playback"
   text "Your custom video tag compiles straight into a responsive HTML5 video player:"
   video "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
   line
-  text "Ready to share this page? Click 'Export .html' in the top right to download it as a real website!"
+  bold "Ready to build your own site?"
+  text "Edit the code on the left, or click 'Export .html' in the top right to download this page!"
 }`;
 
-    // Load saved code or use starter template
     inputEl.value = localStorage.getItem(STORAGE_KEY) || DEFAULT_STARTER;
 
     function updatePreview() {
-      // Auto-save on every edit
       localStorage.setItem(STORAGE_KEY, inputEl.value);
-
       try {
         const crumbs = sliceCrumbs(inputEl.value);
         const toast = parseToast(crumbs);
@@ -333,7 +484,6 @@ card {
       }
     }
 
-    // Helper to trigger file downloads
     function downloadFile(filename, content, mimeType) {
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
@@ -344,29 +494,24 @@ card {
       URL.revokeObjectURL(url);
     }
 
-    // Button 1: Save .toast source file
     document.getElementById("save-toast-btn").addEventListener("click", () => {
       downloadFile("project.toast", inputEl.value, "text/plain");
     });
 
-    // Button 2: Open .toast source file
     const fileLoader = document.getElementById("file-loader");
     document.getElementById("open-btn").addEventListener("click", () => fileLoader.click());
-    
     fileLoader.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      
       const reader = new FileReader();
       reader.onload = (event) => {
         inputEl.value = event.target.result;
         updatePreview();
       };
       reader.readAsText(file);
-      fileLoader.value = ""; // reset so same file can be reopened
+      fileLoader.value = "";
     });
 
-    // Button 3: Export standalone .html webpage
     document.getElementById("export-btn").addEventListener("click", () => {
       const styles = document.getElementById("toast-styles").innerHTML;
       const fullDocument = `<!DOCTYPE html>
