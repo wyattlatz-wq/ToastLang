@@ -1,0 +1,69 @@
+/* ==========================================================
+   TOASTLANG FULL FEATURE SHOWCASE (showcase.toast)
+   Open in VS Code (Live Preview) or the Browser Playground!
+   ========================================================== */
+
+// 1. Hero Banner (Gold Theme + Badge + Rich Text + Popup)
+card "gold" {
+  badge "Official Showcase"
+  title "Welcome to ToastLang"
+  text "A custom web markup language built from scratch—complete with its own **lexer**, **recursive parser**, and **HTML compiler**."
+  text "Now supports **bold**, *italic*, __underline__, and ~~strikethrough~~ inline formatting!"
+  highlight "Everything on this page was written in pure .toast syntax."
+  line
+  popup "Test Interactive Popup" "ToastLang compiled and ran this alert!"
+}
+
+// 2. Side-by-Side Feature Grid using 'row'
+row {
+  card {
+    subtitle "Media & Links"
+    title "Crisp Photos"
+    image "https://picsum.photos/500/240"
+    text "Embed external or local images effortlessly with a single keyword."
+    link "Explore More Photos" "https://picsum.photos"
+  }
+
+  card "dark" {
+    subtitle "Themes & Callouts"
+    title "Dark Mode Cards"
+    text "Switch between crisp white, warm gold, or sleek dark mode cards instantly."
+    quote "sliceCrumbs() -> parseToast() -> bakeHTML()"
+    alert "Warning: Excessive toast consumption may cause sudden web development skills."
+  }
+}
+
+// 3. Bulleted & Numbered Lists
+row {
+  card {
+    subtitle "Bullet Lists"
+    title "What's Included"
+    list {
+      li "Zero-setup browser playground"
+      li "VS Code extension with **live preview**"
+      li "One-click standalone *.html* export"
+      li "Custom tag dictionary"
+    }
+  }
+
+  card {
+    subtitle "Numbered Lists"
+    title "How It Compiles"
+    list "numbered" {
+      li "sliceCrumbs() tokenizes your code"
+      li "parseToast() builds the syntax tree"
+      li "bakeHTML() outputs clean HTML"
+    }
+  }
+}
+
+// 4. Full-Width Media Showcase (Native Video + Divider)
+card {
+  badge "HTML5 Media"
+  title "Native Video Playback"
+  text "Your custom video tag compiles straight into a responsive HTML5 video player:"
+  video "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  line
+  bold "Ready to share this page?"
+  text "Click 'Export .html' in the browser playground to download it as a standalone website!"
+}

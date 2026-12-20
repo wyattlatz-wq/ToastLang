@@ -62,6 +62,7 @@
 <body>
 
   <div id="editor-pane">
+
     <div id="editor-header">
       <div class="brand">
         <img src="android-chrome-192x192.png" alt="ToastLang Logo" width="28" height="28">
@@ -87,20 +88,23 @@
     //  Add any new keyword below! Format:
     //  keyword: { html: "htmlTag", class: "optional-css-class" }
     // =========================================================================
-    const CUSTOM_TAGS = {
-    title: { html: "h2" },
-    subtitle: { html: "h4" },
-    text: { html: "p" },
-    button: { html: "button", class: "toast-btn" },
-    badge: { html: "span", class: "badge" },
-    quote: { html: "blockquote", class: "quote" },
-    box: { html: "div" },
-
-    // --- ADD YOUR NEW TAGS HERE ---
-    alert: { html: "div", class: "my-alert" },
-    highlight: { html: "mark", class: "my-highlight" },
-    line: { html: "hr" }
-    };
+const CUSTOM_TAGS = {
+  title: { html: "h2" },
+  subtitle: { html: "h4" },
+  text: { html: "p" },
+  bold: { html: "strong" },
+  italic: { html: "em" },
+  underline: { html: "u" },
+  strike: { html: "s" },
+  button: { html: "button", class: "toast-btn" },
+  badge: { html: "span", class: "badge" },
+  quote: { html: "blockquote", class: "quote" },
+  box: { html: "div" },
+  alert: { html: "div", class: "my-alert" },
+  highlight: { html: "mark", class: "my-highlight" },
+  li: {html: "li"},
+  line: { html: "hr" },
+};
 
     // 1. LEXER
     // 1. LEXER
@@ -193,52 +197,70 @@
     function bakeHTML(node) {
       if (node.type === "Document") return node.children.map(bakeHTML).join("\n");
 
-      const escape = (str) => (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      // Escapes raw HTML safely (without URL-encoding spaces into %20!)
+      const safeHTML = (str) => (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      // Escapes HTML, turns **bold** into <strong>, and *italic* into <em>
+      const formatText = (str) => {
+        return safeHTML(str)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>")
+          .replace(/__(.+?)__/g, "<u>$1</u>")
+          .replace(/~~(.+?)~~/g, "<s>$1</s>");
+      };
+
       const childrenHTML = node.children.map(bakeHTML).join("\n");
 
-      // Special multi-argument or layout tags
       if (node.tag === "row") return `<div class="row">\n${childrenHTML}\n</div>`;
       
       if (node.tag === "card") {
-        const theme = node.args[0] ? ` ${escape(node.args[0])}` : "";
+        const theme = node.args[0] ? ` ${safeHTML(node.args[0])}` : "";
         return `<div class="card${theme}">\n${childrenHTML}\n</div>`;
       }
 
+      if (node.tag === "list") {
+        const listTag = node.args[0] === "numbered" ? "ol" : "ul";
+        return `<${listTag}>\n${childrenHTML}\n</${listTag}>`;
+      }
+
+
       if (node.tag === "image") {
-        const src = escape(node.args[0]);
+        const src = safeHTML(node.args[0]);
         if (!src) throw new Error(`'image' needs a URL string, like: image "https://..."`);
         return `<img class="toast-img" src="${src}" alt="ToastLang Image">`;
       }
 
       if (node.tag === "link") {
-        const text = escape(node.args[0]);
-        const href = escape(node.args[1]);
+        const text = formatText(node.args[0]);
+        const href = safeHTML(node.args[1]);
         if (!text || !href) throw new Error(`'link' needs two strings, like: link "Label" "https://..."`);
         return `<a class="toast-link" href="${href}" target="_blank">${text}</a>`;
       }
-    // Example: video "https://example.com"
-        if (node.tag === "video") {
-        const src = escape(node.args[0]);
+
+      if (node.tag === "video") {
+        const src = safeHTML(node.args[0]);
         return `<video src="${src}" controls style="max-width: 100%; border-radius: 8px;"></video>`;
-        }
+      }
 
-        // Example: popup "Click Me" "You clicked the button!"
-        if (node.tag === "popup") {
-        const label = escape(node.args[0]);
-        const msg = escape(node.args[1]);
+      if (node.tag === "popup") {
+        const label = formatText(node.args[0]);
+        const msg = safeHTML(node.args[1]);
         return `<button class="toast-btn" onclick="alert('${msg}')">${label}</button>`;
-        }
-
+      }
 
       // Check your CUSTOM_TAGS dictionary!
       const custom = CUSTOM_TAGS[node.tag];
       if (custom) {
         const classAttr = custom.class ? ` class="${custom.class}"` : "";
-        return `<${custom.html}${classAttr}>${escape(node.args[0])}${childrenHTML}</${custom.html}>`;
+        return `<${custom.html}${classAttr}>${formatText(node.args[0])}${childrenHTML}</${custom.html}>`;
       }
 
       throw new Error(`Unknown tag '${node.tag}'. Add it to CUSTOM_TAGS!`);
     }
+
 
     // --- AUTO-SAVE & PREVIEW ---
     const inputEl = document.getElementById("code-input");
