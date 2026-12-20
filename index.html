@@ -144,7 +144,14 @@
           let str = "";
           cursor++;
           while (cursor < input.length && input[cursor] !== '"') {
-            if (input[cursor] === "\\" && cursor + 1 < input.length) cursor++;
+            if (input[cursor] === "\\" && cursor + 1 < input.length) {
+              cursor++;
+              const escapedChar = input[cursor++];
+              if (escapedChar === "n") str += "\n";
+              else if (escapedChar === "t") str += "\t";
+              else str += escapedChar;
+              continue;
+            }
             str += input[cursor++];
           }
           if (cursor >= input.length) throw new Error("Unclosed quote \"");

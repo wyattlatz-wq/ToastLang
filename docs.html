@@ -78,13 +78,17 @@
 <span class="badge">02. Variables</span>
 <h2>Dynamic Variables (set / $var)</h2>
 <p>Define values once at the top of your file using <strong>set</strong> and insert them anywhere using <strong>$varName</strong>.</p>
-<pre class="toast-code"><code>set author 'Wyatt'ntitle 'Created by $author'</code></pre>
+<pre class="toast-code"><code>set author 'Wyatt'
+title 'Created by $author'</code></pre>
 </div>
 <div class="card dark">
 <span class="badge">03. Components</span>
 <h2>Reusable Slices (slice / bake)</h2>
 <p>Define custom templates once with <strong>slice</strong> and stamp them out anywhere using <strong>bake</strong>.</p>
-<pre class="toast-code"><code>slice tagCard(label) {n  card { badge '$label' }n}nbake tagCard('New!')</code></pre>
+<pre class="toast-code"><code>slice tagCard(label) {
+  card { badge '$label' }
+}
+bake tagCard('New!')</code></pre>
 </div>
 </div>
 <div class="row">
